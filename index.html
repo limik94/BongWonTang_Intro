@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>봉원탕 아카이빙 — 2026 SPRING</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<style>
+  :root{
+    --ink: #1a1f3a;
+    --ink-soft: #3a4570;
+    --ink-mute: #6b7494;
+    --paper: #f0f3fa;
+    --sky-1: #c9d9ef;
+    --sky-2: #a9c0e6;
+    --sky-3: #e7eef9;
+    --accent: #2d3a6e;
+    --gutter: clamp(20px, 3vw, 48px);
+    --serif: "Nanum Myeongjo", "Apple SD Gothic Neo", serif;
+    --serif-en: "Cormorant Garamond", "Nanum Myeongjo", serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family: var(--serif);
+    color: var(--ink);
+    background: #eef2fa;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* Soft blue cloud aura background — radial gradients layered to match poster vibe */
+  .aura{
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(60% 50% at 18% 22%, rgba(169,192,230,.85) 0%, rgba(169,192,230,0) 60%),
+      radial-gradient(55% 45% at 82% 28%, rgba(201,217,239,.9) 0%, rgba(201,217,239,0) 65%),
+      radial-gradient(70% 55% at 50% 88%, rgba(169,192,230,.75) 0%, rgba(169,192,230,0) 60%),
+      radial-gradient(45% 40% at 12% 78%, rgba(220,230,247,.9) 0%, rgba(220,230,247,0) 65%),
+      radial-gradient(50% 45% at 90% 75%, rgba(195,212,236,.8) 0%, rgba(195,212,236,0) 60%),
+      linear-gradient(180deg, #eaf0fa 0%, #e0e9f6 50%, #eaf0fa 100%);
+    filter: blur(0.5px);
+  }
+  /* film grain */
+  .grain{
+    position: fixed; inset:-50%; z-index: 1; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.13  0 0 0 0 0.2  0 0 0 0.18 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/></svg>");
+    opacity: .35;
+    mix-blend-mode: multiply;
+  }
+
+  .page{ position: relative; z-index: 2; }
+
+  /* Top bar */
+  .topbar{
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 22px var(--gutter);
+    gap: 24px;
+  }
+  .topbar .left, .topbar .right{
+    display:flex; align-items:center; gap: 18px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .topbar .right{ justify-content: flex-end; }
+  .topbar .right a{
+    color: var(--ink-soft); text-decoration: none;
+    padding: 6px 0; border-bottom: 1px solid transparent;
+    transition: border-color .2s, color .2s;
+  }
+  .topbar .right a:hover{ color: var(--ink); border-color: var(--ink); }
+  .brand{
+    display:flex; flex-direction:column; align-items:center;
+    line-height: 1;
+  }
+  .brand .ko{
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--ink);
+  }
+  .brand .en{
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .35em;
+    color: var(--ink-mute);
+    margin-top: 7px;
+  }
+  .live-dot{
+    width: 6px; height: 6px; border-radius: 50%; background:#1f6b3a;
+    box-shadow: 0 0 0 3px rgba(31,107,58,.18);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:.6} 50%{opacity:1} }
+
+  /* Hero billboard */
+  .hero{
+    padding: 12px var(--gutter) 28px;
+    text-align: center;
+  }
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .42em;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+  }
+  .hero h1{
+    margin: 14px 0 6px;
+    font-family: var(--serif-en);
+    font-weight: 300;
+    font-size: clamp(38px, 6vw, 84px);
+    letter-spacing: .01em;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+  .hero h1 em{
+    font-style: italic;
+    font-weight: 300;
+    color: var(--ink-soft);
+  }
+  .hero .ko-sub{
+    font-family: var(--serif);
+    font-size: clamp(14px, 1.4vw, 18px);
+    letter-spacing: .35em;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  /* Stage */
+  .stage{
+    position: relative;
+    padding: 8px var(--gutter) 0;
+  }
+
+  .roller{
+    position: relative;
+    height: clamp(560px, 78vh, 820px);
+    overflow: hidden;
+  }
+  .track{
+    position: absolute; inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .slide{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transition: transform 1100ms cubic-bezier(.22,.7,.2,1),
+                opacity 900ms ease,
+                filter 900ms ease;
+    will-change: transform, opacity, filter;
+    transform-origin: center center;
+  }
+
+  .poster-card{
+    position: relative;
+    width: clamp(280px, 34vw, 460px);
+    aspect-ratio: 513/722;
+    background: #fff;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.6) inset,
+      0 30px 70px -20px rgba(20,30,70,.35),
+      0 6px 18px -6px rgba(20,30,70,.25);
+    overflow: hidden;
+    border-radius: 2px;
+    transform: translate(-50%,-50%);
+  }
+  .poster-card img{
+    width: 100%; height: 100%;
+    object-fit: cover; display:block;
+  }
+  .poster-card .frame-num{
+    position:absolute; top: 10px; left: 12px;
+    font-family: var(--mono);
+    font-size: 9px; letter-spacing: .2em;
+    color: rgba(255,255,255,.85);
+    mix-blend-mode: difference;
+    z-index:2;
+  }
+
+  /* Slot transforms — center, prev, next, far */
+  .slot-center .poster-card{
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .slot-left .poster-card{
+    transform: translate(calc(-50% - 65vw), -50%) scale(.78) rotate(-3deg);
+    filter: blur(1px) brightness(.94);
+  }
+  .slot-right .poster-card{
+    transform: translate(calc(-50% + 65vw), -50%) scale(.78) rotate(3deg);
+    filter: blur(1px) brightness(.94);
+  }
+  .slot-prev .poster-card{
+    transform: translate(calc(-50% - 32vw), calc(-50% + 8px)) scale(.86) rotate(-2deg);
+    filter: brightness(.92);
+  }
+  .slot-next .poster-card{
+    transform: translate(calc(-50% + 32vw), calc(-50% + 8px)) scale(.86) rotate(2deg);
+    filter: brightness(.92);
+  }
+  .slot-far{
+    opacity: 0;
+    pointer-events: none;
+  }
+  .slot-far .poster-card{
+    transform: translate(-50%, -50%) scale(.6);
+  }
+
+  .slide{
+    z-index: 1;
+  }
+  .slide.slot-prev, .slide.slot-next{ z-index: 2; }
+  .slide.slot-center{ z-index: 5; }
+
+  .poster-card.is-center{
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.7) inset,
+      0 50px 100px -20px rgba(20,30,70,.45),
+      0 10px 30px -10px rgba(20,30,70,.35);
+  }
+
+  /* Side caption — vertical type next to center poster */
+  .stage-frame{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(280px, 34vw, 460px);
+    aspect-ratio: 513/722;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .vlabel-l, .vlabel-r{
+    position: absolute;
+    top: 0; bottom: 0;
+    display: flex; align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .35em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .vlabel-l{
+    left: -24px;
+    transform: translateX(-100%) rotate(-90deg);
+    transform-origin: 100% 50%;
+  }
+  .vlabel-r{
+    right: -24px;
+    transform: translateX(100%) rotate(90deg);
+    transform-origin: 0% 50%;
+  }
+
+  /* Info bar below stage */
+  .infobar{
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) auto minmax(120px, 1fr);
+    align-items: end;
+    padding: 8px var(--gutter) 0;
+    gap: 32px;
+    margin-top: 24px;
+  }
+  .meta-left, .meta-right{
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .18em;
+    color: var(--ink-mute);
+    line-height: 1.9;
+  }
+  .meta-left .row, .meta-right .row{
+    display:flex; gap: 14px; align-items: baseline;
+  }
+  .meta-left .k, .meta-right .k{ color: var(--ink-mute); min-width: 64px; }
+  .meta-left .v, .meta-right .v{ color: var(--ink); }
+  .meta-right{ text-align: right; }
+  .meta-right .row{ justify-content: flex-end; }
+
+  .info-center{
+    text-align: center;
+    min-width: min(560px, 60vw);
+  }
+  .info-num{
+    font-family: var(--serif-en);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-mute);
+    letter-spacing: .04em;
+  }
+  .info-num b{
+    font-style: normal;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .info-title{
+    font-family: var(--serif);
+    font-size: clamp(28px, 3.4vw, 44px);
+    font-weight: 700;
+    letter-spacing: .02em;
+    margin: 8px 0 6px;
+    color: var(--ink);
+  }
+  .info-en{
+    font-family: var(--serif-en);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(14px, 1.3vw, 18px);
+    color: var(--ink-soft);
+    letter-spacing: .03em;
+  }
+  .info-artist{
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-top: 14px;
+    letter-spacing: .15em;
+  }
+  .info-artist .dot{
+    display:inline-block; width:3px; height:3px; border-radius:50%;
+    background: var(--ink-mute); margin: 0 10px; vertical-align: middle;
+  }
+  .info-desc{
+    font-family: var(--serif);
+    font-size: clamp(13px, 1vw, 15px);
+    line-height: 1.85;
+    color: var(--ink-soft);
+    margin: 18px auto 0;
+    max-width: 56ch;
+    text-wrap: pretty;
+  }
+
+  /* Controls */
+  .controls{
+    display:flex; align-items:center; justify-content:center;
+    gap: 14px;
+    margin-top: 28px;
+    padding: 0 var(--gutter);
+  }
+  .arrow{
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(45,58,110,.25);
+    background: rgba(255,255,255,.4);
+    backdrop-filter: blur(8px);
+    color: var(--ink);
+    cursor: pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .arrow:hover{
+    background: rgba(255,255,255,.75);
+    border-color: var(--ink);
+  }
+  .arrow:active{ transform: scale(.95); }
+  .arrow svg{ width: 14px; height: 14px; }
+
+  .dots{
+    display:flex; align-items:center; gap: 24px;
+    padding: 0 16px;
+    height: 44px;
+  }
+  .dot-btn{
+    background: none; border: none; padding: 0; cursor: pointer;
+    display:flex; flex-direction:column; align-items:center; gap: 6px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .25em;
+    color: var(--ink-mute);
+    transition: color .25s;
+  }
+  .dot-btn .bar{
+    position: relative;
+    width: 56px; height: 2px;
+    background: rgba(45,58,110,.18);
+    overflow: hidden;
+  }
+  .dot-btn .fill{
+    position: absolute; inset: 0;
+    background: var(--ink);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .dot-btn.active{ color: var(--ink); }
+  .dot-btn.active .bar{ background: rgba(45,58,110,.3); }
+  .dot-btn.active .fill{
+    animation: progress var(--dur, 6500ms) linear forwards;
+  }
+  .dot-btn.paused.active .fill{
+    animation-play-state: paused;
+  }
+  .dot-btn.passed .fill{
+    transform: scaleX(1);
+  }
+  @keyframes progress{
+    from{ transform: scaleX(0); }
+    to{ transform: scaleX(1); }
+  }
+
+  .play-toggle{
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid rgba(45,58,110,.25);
+    background: rgba(255,255,255,.4);
+    backdrop-filter: blur(8px);
+    color: var(--ink);
+    cursor: pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: background .2s, border-color .2s;
+  }
+  .play-toggle:hover{ background: rgba(255,255,255,.75); border-color: var(--ink); }
+
+  /* ─── Intro statement ─── */
+  .intro{
+    padding: 90px var(--gutter) 40px;
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
+    gap: clamp(40px, 6vw, 100px);
+    align-items: start;
+  }
+  .intro-label{
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .42em;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+    padding-top: 8px;
+    border-top: 1px solid rgba(45,58,110,.25);
+  }
+  .intro-body{
+    font-family: var(--serif);
+    font-size: clamp(15px, 1.3vw, 19px);
+    line-height: 2;
+    color: var(--ink);
+    max-width: 64ch;
+    text-wrap: pretty;
+  }
+  .intro-body p{ margin: 0 0 1.4em; }
+  .intro-body p:last-child{ margin-bottom: 0; }
+  .intro-body .lead{
+    font-family: var(--serif-en);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(20px, 1.8vw, 28px);
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin-bottom: 1.5em;
+  }
+
+  /* ─── Visit Block: STAMP wide on top, MAP + EAT side-by-side below ─── */
+  .visit-block{
+    padding: 80px var(--gutter) 40px;
+    display: grid;
+    gap: clamp(20px, 2.4vw, 32px);
+  }
+  .visit-row{
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(20px, 2.4vw, 32px);
+    align-items: start;
+  }
+  .panel{
+    background: rgba(255,255,255,.5);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(45,58,110,.16);
+    padding: clamp(22px, 2.4vw, 36px);
+    position: relative;
+  }
+  .panel h3{
+    margin: 0 0 6px;
+    font-family: var(--serif);
+    font-size: clamp(20px, 1.8vw, 26px);
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+  .panel .subhead{
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .35em;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+
+  /* Map */
+  .map-svg{
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+    display:block;
+    margin: 6px auto 22px;
+    mix-blend-mode: multiply;
+  }
+  .venues{
+    display:grid; gap: 14px; padding-top: 16px;
+    border-top: 1px dashed rgba(45,58,110,.25);
+  }
+  .venue{
+    display:grid;
+    grid-template-columns: 22px 1fr auto;
+    gap: 12px;
+    align-items: baseline;
+    font-family: var(--serif);
+    font-size: 14px;
+  }
+  .venue .pin{
+    width: 18px; height: 18px;
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--mono); font-size: 9px;
+    color: #fff; background: var(--ink); border-radius: 50%;
+    letter-spacing: 0;
+  }
+  .venue .name{ color: var(--ink); font-weight: 700; letter-spacing: .04em; }
+  .venue .addr{ color: var(--ink-soft); font-size: 13px; letter-spacing: .02em; }
+  .venue .floor{ font-family: var(--mono); font-size: 10px; color: var(--ink-mute); letter-spacing: .2em; }
+
+  /* Stamp event — wide */
+  .stamp-wide .stamp-head{
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: clamp(20px, 3vw, 48px);
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(45,58,110,.18);
+  }
+  .stamp-wide .panel{}
+  .stamp-wide .subhead{ margin-bottom: 0; }
+  .stamp-wide .insta-strip{
+    margin: 0; padding: 0; border: none;
+    justify-content: flex-end;
+  }
+  .stamp-intro{
+    font-family: var(--serif);
+    font-size: clamp(14px, 1.2vw, 17px);
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin: 22px 0 18px;
+    text-align: center;
+  }
+  .stamp-illust{
+    display:flex; align-items:center; justify-content:center;
+    gap: 10px;
+    min-width: 220px;
+  }
+  .stamp-illust .sm{
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 2px dashed rgba(45,58,110,.4);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--serif);
+    font-size: 11px; color: var(--ink-soft);
+    letter-spacing: .15em;
+    transform: rotate(-6deg);
+  }
+  .stamp-illust .sm.b{ transform: rotate(8deg); border-color: rgba(45,58,110,.55); color: var(--ink); }
+  .stamp-illust .arrow-line{
+    flex: 1; height: 1px; background:
+      repeating-linear-gradient(to right, rgba(45,58,110,.35) 0 6px, transparent 6px 12px);
+    margin: 0 14px;
+    position: relative;
+  }
+  .stamp-illust .arrow-line::after{
+    content:''; position:absolute; right:-1px; top:50%;
+    width:8px; height:8px; border-right:1px solid var(--ink-soft); border-top:1px solid var(--ink-soft);
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .stamp-rules{
+    list-style: none; padding: 0; margin: 0;
+    display:grid; gap: 14px;
+    font-family: var(--serif); font-size: 14px; line-height: 1.6;
+  }
+  .stamp-rules--row{
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .stamp-rules li{
+    display:grid; grid-template-columns: 14px 1fr; gap: 10px;
+  }
+  .stamp-rules--row li{
+    background: rgba(255,255,255,.45);
+    border: 1px solid rgba(45,58,110,.14);
+    padding: 18px 22px;
+  }
+  .stamp-rules .step{
+    display:block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .35em;
+    color: var(--ink-mute);
+    margin-bottom: 8px;
+  }
+  .stamp-rules li::before{
+    content:'•'; color: var(--ink); font-size: 16px; line-height: 1;
+  }
+  .stamp-rules .reward{
+    display:inline-block; margin-top: 10px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .15em;
+    background: var(--ink); color: #fff;
+    padding: 5px 12px; border-radius: 999px;
+  }
+  .stamp-help{
+    margin-top: 16px;
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 13px; color: var(--ink-mute); line-height: 1.7;
+  }
+
+  /* Eat list */
+  .eat-list{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0 28px;
+    padding-top: 8px;
+  }
+  .eat-list--panel{
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .eat-item{
+    display:grid;
+    grid-template-columns: 36px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(45,58,110,.12);
+    font-family: var(--serif);
+  }
+  .eat-item .num{
+    font-family: var(--serif-en);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--ink-mute);
+  }
+  .eat-item .name{ font-size: 15px; color: var(--ink); letter-spacing: .04em; }
+  .eat-item .addr{ font-size: 12px; color: var(--ink-mute); letter-spacing: .02em; margin-top: 2px; }
+
+  /* Insta strip */
+  .insta-strip{
+    display:flex; align-items:center; gap: 14px;
+    margin-top: 24px;
+    padding: 18px 0;
+    border-top: 1px dashed rgba(45,58,110,.25);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .25em;
+    color: var(--ink-soft);
+    flex-wrap: wrap;
+  }
+  .insta-strip svg{ width: 22px; height: 22px; }
+  .insta-strip .ig-link{
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color .2s, color .2s;
+    padding-bottom: 2px;
+  }
+  .insta-strip .ig-link:hover{
+    border-bottom-color: var(--ink);
+  }
+  .insta-strip .ig-sep{
+    color: var(--ink-mute);
+    letter-spacing: 0;
+  }
+
+  @media (max-width: 880px){
+    .intro, .visit-row{ grid-template-columns: 1fr; }
+    .stamp-wide .stamp-head{ grid-template-columns: 1fr; gap: 14px; text-align: center; }
+    .stamp-wide .insta-strip{ justify-content: center; }
+    .stamp-rules--row{ grid-template-columns: 1fr; }
+    .eat-list--panel{ grid-template-columns: 1fr; }
+  }
+
+  /* Footer strip */
+  .footer{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 60px var(--gutter) 36px;
+    gap: 40px;
+    margin-top: 30px;
+    border-top: 1px solid rgba(45,58,110,.15);
+  }
+  .footer .col h4{
+    margin: 0 0 14px;
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: .35em;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+  }
+  .footer .col p, .footer .col a{
+    font-family: var(--serif);
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--ink);
+    margin: 0;
+    text-decoration: none;
+    display:block;
+  }
+  .footer .col a:hover{ color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  .footer .partners{
+    display:flex; flex-wrap: wrap; gap: 10px 22px;
+    font-family: var(--serif);
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: .04em;
+  }
+  .footer .partners span{ position: relative; }
+  .footer .partners span + span::before{
+    content:"·"; position:absolute; left:-13px; color: var(--ink-mute);
+  }
+
+  /* Hosting orgs lockup — three feature logos */
+  .lockup{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    gap: clamp(28px, 5vw, 80px);
+    padding: 18px clamp(40px, 8vw, 120px);
+    margin: 36px var(--gutter) 0;
+    border-top: 1px solid rgba(45,58,110,.18);
+    border-bottom: 1px solid rgba(45,58,110,.18);
+    background: rgba(255,255,255,.22);
+    backdrop-filter: blur(2px);
+  }
+  .lockup .org{
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+  .lockup .org + .org{
+    border-left: 1px solid rgba(45,58,110,.14);
+    padding-left: clamp(28px, 5vw, 80px);
+  }
+  .lockup .mark{
+    height: 56px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .lockup .mark img{
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    opacity: .88;
+    transition: opacity .25s;
+  }
+  .lockup .org:hover .mark img{ opacity: 1; }
+  .lockup .mark.tov img{ height: 56px; width: auto; }
+  .lockup .mark.danjam img{ height: 22px; width: auto; }
+  .lockup .mark.mania img{ height: 50px; width: auto; }
+  .lockup .role{
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .35em;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+  }
+  .lockup .name{
+    font-family: var(--serif);
+    font-size: 13px;
+    color: var(--ink);
+    letter-spacing: .12em;
+  }
+
+  /* small logo strip in footer column */
+  .mini-logos{
+    display: flex; align-items: center; gap: 18px;
+    margin-top: 6px; flex-wrap: wrap;
+  }
+  .mini-logos img{
+    height: 18px; width: auto; opacity: .7; object-fit: contain;
+  }
+  .mini-logos .tov-mini{ height: 22px; }
+
+  @media (max-width: 760px){
+    .lockup{
+      grid-template-columns: 1fr;
+      gap: 22px;
+      padding: 22px;
+    }
+    .lockup .org + .org{ border-left: none; padding-left: 0; border-top: 1px solid rgba(45,58,110,.14); padding-top: 22px; }
+  }
+
+  .copyline{
+    text-align:center;
+    padding: 10px var(--gutter) 32px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .35em;
+    color: var(--ink-mute);
+  }
+
+  /* Marquee crawl above hero */
+  .marquee{
+    border-top: 1px solid rgba(45,58,110,.18);
+    border-bottom: 1px solid rgba(45,58,110,.18);
+    overflow: hidden;
+    margin: 0;
+    background: rgba(255,255,255,.18);
+    backdrop-filter: blur(2px);
+  }
+  .marquee-track{
+    display:inline-flex; gap: 64px;
+    padding: 12px 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .35em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    white-space: nowrap;
+    animation: marquee 38s linear infinite;
+  }
+  .marquee-track .star{ color: var(--ink); }
+  @keyframes marquee{
+    from{ transform: translateX(0); }
+    to{ transform: translateX(-50%); }
+  }
+
+  @media (max-width: 760px){
+    .topbar{ grid-template-columns: 1fr; gap: 8px; padding: 16px; }
+    .topbar .left, .topbar .right{ justify-content: center; flex-wrap: wrap; }
+    .infobar{ grid-template-columns: 1fr; gap: 20px; }
+    .meta-right{ text-align: left; }
+    .meta-right .row{ justify-content: flex-start; }
+    .footer{ grid-template-columns: 1fr; }
+    .vlabel-l, .vlabel-r{ display: none; }
+    .slot-prev .poster-card{ transform: translate(calc(-50% - 70vw), -50%) scale(.7); }
+    .slot-next .poster-card{ transform: translate(calc(-50% + 70vw), -50%) scale(.7); }
+  }
+</style>
+</head>
+<body>
+  <div class="aura"></div>
+  <div class="grain"></div>
+
+  <div class="page" id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// Open URL outside the (often sandboxed) preview iframe.
+// Tries window.open first; if blocked or returns null, falls back to
+// asking the top-level window to navigate via a transient anchor click.
+function openExternal(e, url) {
+  if (e && e.preventDefault) e.preventDefault();
+  // Best path: a transient anchor with rel=noopener clicked synchronously
+  // — works in sandboxed iframes that allow top-navigation by user gesture.
+  try {
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return;
+  } catch (_) {}
+  // Fallback: try window.open
+  try {
+    const w = window.open(url, "_blank", "noopener,noreferrer");
+    if (w) return;
+  } catch (_) {}
+  // Last resort: navigate the top frame
+  try { window.top.location.href = url; } catch (_) { window.location.href = url; }
+}
+
+const POSTERS = [
+  {
+    num: "01",
+    titleKo: "메타진주",
+    titleEn: "Meta Jinju",
+    artist: "이동재",
+    artistEn: "Lee Dong-jae",
+    venue: "봉원탕 B1 탈의실",
+    venueEn: "BongWonTang B1, Dressing Room",
+    medium: "Digital · Virtual Landscape",
+    desc: "진주의 역사적 장소를 디지털 신호로 재구성한 가상 풍경. 과거의 문화향유 방식을 메타버스의 문법으로 풀어내어 도시를 즐기는 새로운 감각을 제안합니다.",
+    img: "assets/poster-02-meta-jinju.png",
+    sideL: "META JINJU / DIGITAL LANDSCAPE",
+    sideR: "001 / 004 — LEE DONG·JAE",
+  },
+  {
+    num: "02",
+    titleKo: "숨결의 입자",
+    titleEn: "Particles of Breath",
+    artist: "유해린",
+    artistEn: "Yoo Hae-rin",
+    venue: "토브아카이브 1F",
+    venueEn: "TOV Archive 1F",
+    medium: "Drawing · Graphite & Water",
+    desc: "흑연과 물의 우연한 번짐 속에 아이의 슬픔을 어루만지는 손길을 담습니다. 작가의 온몸으로 퍼뜨린 입자들은 경계를 허물고, 우리 각자의 내면과 포개집니다.",
+    img: "assets/poster-03-particles.png",
+    sideL: "PARTICLES OF BREATH / DRAWING",
+    sideR: "002 / 004 — YOO HAE·RIN",
+  },
+  {
+    num: "03",
+    titleKo: "기억의 지층",
+    titleEn: "Sounds of Memory",
+    artist: "김문정",
+    artistEn: "Kim Mun-jeong",
+    venue: "토브아카이브 3F",
+    venueEn: "TOV Archive 3F",
+    medium: "Sound Installation",
+    desc: "형태를 잃어가는 일상의 소리들을 공간 안에 층위별로 배치합니다. 관객의 접촉에 의해 되살아나는 소리들은 이해보다 먼저 몸에 도달하는 기억의 열쇠가 됩니다.",
+    img: "assets/poster-04-memory.png",
+    sideL: "SOUNDS OF MEMORY / SOUND",
+    sideR: "003 / 004 — KIM MUN·JEONG",
+  },
+  {
+    num: "04",
+    titleKo: "시간의 겹",
+    titleEn: "Layer of Time",
+    artist: "박성진, 강아란",
+    artistEn: "Park Seong-jin, Kang A-ran",
+    venue: "봉원탕 B1 남탕",
+    venueEn: "BongWonTang B1, Men's Bath",
+    medium: "Photography · Light · Time",
+    desc: "낡은 타일과 물의 흔적 위로 겹쳐진 미디어의 기록. 거울 속에 비친 나의 형상이 배경처럼 스며들며, 과거와 현재가 분리되지 않는 공존의 지점을 마주합니다.",
+    img: "assets/poster-01-layer-of-time.png",
+    sideL: "LAYER OF TIME / PHOTOGRAPHY",
+    sideR: "004 / 004 — PARK & KANG",
+  },
+];
+
+const AUTOPLAY_MS = 6500;
+
+function Topbar() {
+  return (
+    <div className="topbar">
+      <div className="left">
+        <span className="live-dot"></span>
+        <span>NOW ON · 2026.05.05 — 06.04</span>
+      </div>
+      <div className="brand">
+        <div className="ko">봉원탕</div>
+        <div className="en">BONGWONTANG · ARCHIVING EXHIBITION</div>
+      </div>
+      <div className="right">
+        <a href="#works">WORKS</a>
+        <a href="#about">ABOUT</a>
+        <a href="#map">MAP</a>
+        <a href="#stamp">STAMP</a>
+        <a href="#eat">EAT</a>
+      </div>
+    </div>
+  );
+}
+
+function Hero() {
+  return (
+    <div className="hero">
+      <div className="eyebrow">봉원탕 × 토브아카이브 · 2026 SPRING ARCHIVING</div>
+      <h1>네 개의 <em>파동</em> : <em>Four Waves</em></h1>
+      <div className="ko-sub">두 개 의 공 간, 네 개 의 울 림</div>
+    </div>
+  );
+}
+
+function Marquee() {
+  const items = [
+    "BONGWONTANG ARCHIVING EXHIBITION",
+    "메타진주",
+    "숨결의 입자",
+    "기억의 지층",
+    "시간의 겹",
+    "2026.05.05 — 06.04",
+    "JINJU · UIBYEONG-RO 134",
+    "TUE — FRI · 11:00 / 18:00",
+  ];
+  const loop = [...items, ...items];
+  return (
+    <div className="marquee" aria-hidden>
+      <div className="marquee-track">
+        {loop.map((t, i) => (
+          <React.Fragment key={i}>
+            <span>{t}</span>
+            <span className="star">✦</span>
+          </React.Fragment>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function getSlot(idx, active, n) {
+  // returns css class for relative position
+  let d = idx - active;
+  // wrap to shortest path
+  if (d > n / 2) d -= n;
+  if (d < -n / 2) d += n;
+  if (d === 0) return "slot-center";
+  if (d === -1) return "slot-prev";
+  if (d === 1) return "slot-next";
+  if (d === -2 || d === n - 2) return "slot-left";
+  if (d === 2 || d === -(n - 2)) return "slot-right";
+  return "slot-far";
+}
+
+function Roller({ active, setActive, paused, setPaused }) {
+  const n = POSTERS.length;
+
+  const go = useCallback((dir) => {
+    setActive((a) => (a + dir + n) % n);
+  }, [n, setActive]);
+
+  // keyboard
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "ArrowLeft") go(-1);
+      else if (e.key === "ArrowRight") go(1);
+      else if (e.key === " ") { e.preventDefault(); setPaused((p) => !p); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go, setPaused]);
+
+  // autoplay
+  useEffect(() => {
+    if (paused) return;
+    const t = setTimeout(() => go(1), AUTOPLAY_MS);
+    return () => clearTimeout(t);
+  }, [active, paused, go]);
+
+  return (
+    <div className="stage">
+      <div
+        className="roller"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        <div className="track">
+          {POSTERS.map((p, i) => {
+            const slot = getSlot(i, active, n);
+            const isCenter = slot === "slot-center";
+            return (
+              <div
+                key={i}
+                className={`slide ${slot}`}
+                onClick={() => {
+                  if (isCenter) return;
+                  setActive(i);
+                }}
+                style={{ cursor: isCenter ? "default" : "pointer" }}
+              >
+                <div className={`poster-card ${isCenter ? "is-center" : ""}`}>
+                  <span className="frame-num">{p.num} / 04</span>
+                  <img src={p.img} alt={p.titleKo} draggable="false" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* vertical labels around center poster */}
+        <div className="stage-frame" aria-hidden>
+          <div className="vlabel-l">{POSTERS[active].sideL}</div>
+          <div className="vlabel-r">{POSTERS[active].sideR}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfoBar({ active }) {
+  const p = POSTERS[active];
+  return (
+    <div className="infobar">
+      <div className="meta-left">
+        <div className="row"><span className="k">DATE</span><span className="v">2026.05.05 — 06.04</span></div>
+        <div className="row"><span className="k">HOURS</span><span className="v">11:00 / 18:00</span></div>
+        <div className="row"><span className="k">DAYS</span><span className="v">화 · 수 · 목 · 금</span></div>
+      </div>
+
+      <div className="info-center">
+        <div className="info-num">work <b>{p.num}</b> <span style={{opacity:.4}}>/ 04</span></div>
+        <div className="info-title">《 {p.titleKo} 》</div>
+        <div className="info-en">{p.titleEn}</div>
+        <div className="info-artist">
+          {p.artist}<span className="dot"></span>{p.venue}
+        </div>
+        <p className="info-desc">{p.desc}</p>
+      </div>
+
+      <div className="meta-right">
+        <div className="row"><span className="v">{p.medium}</span><span className="k">MEDIUM</span></div>
+        <div className="row"><span className="v">{p.venueEn}</span><span className="k">VENUE</span></div>
+        <div className="row"><span className="v">JINJU, KOREA</span><span className="k">CITY</span></div>
+      </div>
+    </div>
+  );
+}
+
+function Controls({ active, setActive, paused, setPaused }) {
+  const n = POSTERS.length;
+  return (
+    <div className="controls">
+      <button className="arrow" onClick={() => setActive((a) => (a - 1 + n) % n)} aria-label="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M15 4l-8 8 8 8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      </button>
+
+      <div className="dots" role="tablist">
+        {POSTERS.map((p, i) => {
+          const isActive = i === active;
+          const isPassed = false; // each cycle resets
+          return (
+            <button
+              key={i}
+              className={`dot-btn ${isActive ? "active" : ""} ${paused ? "paused" : ""} ${isPassed ? "passed" : ""}`}
+              onClick={() => setActive(i)}
+              role="tab"
+              aria-selected={isActive}
+              style={{ "--dur": `${AUTOPLAY_MS}ms` }}
+            >
+              <span>{p.num}</span>
+              <span className="bar"><span className="fill" key={`${i}-${active}`}></span></span>
+            </button>
+          );
+        })}
+      </div>
+
+      <button className="play-toggle" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play" : "Pause"}>
+        {paused ? (
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7 5l12 7-12 7V5z"/></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+        )}
+      </button>
+
+      <button className="arrow" onClick={() => setActive((a) => (a + 1) % n)} aria-label="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 4l8 8-8 8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      </button>
+    </div>
+  );
+}
+
+function Footer() {
+  return (
+    <>
+      <div className="lockup" aria-label="Hosting Organizations">
+        <div className="org">
+          <div className="mark tov"><img src="assets/logo-tov.png" alt="TOV Archive" /></div>
+          <div className="role">ARCHIVE · CURATION</div>
+          <div className="name">TOV ARCHIVE</div>
+        </div>
+        <div className="org">
+          <div className="mark danjam"><img src="assets/logo-danjam.jpg" alt="DANJAM" /></div>
+          <div className="role">PROGRAM · PRODUCTION</div>
+          <div className="name">DANJAM</div>
+        </div>
+        <div className="org">
+          <div className="mark mania"><img src="assets/logo-maniamind.png" alt="ManiaMind" /></div>
+          <div className="role">DIGITAL · CONTENT</div>
+          <div className="name">매니아마인드 · ManiaMind</div>
+        </div>
+      </div>
+      <div className="footer" id="visit">
+        <div className="col">
+          <h4>VISIT · 두 공간</h4>
+          <p><b>봉원탕</b></p>
+          <p style={{color:"var(--ink-soft)", fontSize:13, marginTop:-4}}>경상남도 진주시 의병로 134 · B1, 1F</p>
+          <p style={{marginTop:14}}><b>토브아카이브</b></p>
+          <p style={{color:"var(--ink-soft)", fontSize:13, marginTop:-4}}>진주시 진양호로 443 · 1F, 3F</p>
+          <p style={{marginTop:14, color:"var(--ink-mute)", fontSize:13}}>화 — 금 · 11:00 — 18:00</p>
+          <p style={{color:"var(--ink-mute)", fontSize:13}}>월 · 토 · 일 휴관</p>
+        </div>
+        <div className="col">
+          <h4>NOW SHOWING</h4>
+          <p style={{marginBottom:8}}>《 시간의 겹 》 박성진, 강아란 — 봉원탕 B1 남탕</p>
+          <p style={{marginBottom:8}}>《 메타진주 》 이동재 — 봉원탕 B1 탈의실</p>
+          <p style={{marginBottom:8}}>《 숨결의 입자 》 유해린 — 토브아카이브 1F</p>
+          <p>《 기억의 지층 》 김문정 — 토브아카이브 3F</p>
+        </div>
+        <div className="col" id="about">
+          <h4>PARTNERS</h4>
+          <div className="partners">
+            <span>TOV ARCHIVE</span>
+            <span>DANJAM</span>
+            <span>매니아마인드</span>
+            <span>봉원탕</span>
+            <span>the GONG GAM</span>
+            <span>MODERNZ PRINTLAB</span>
+          </div>
+          <div className="mini-logos" aria-hidden="true">
+            <img src="assets/logo-tov.png" className="tov-mini" alt="" />
+            <img src="assets/logo-danjam.jpg" alt="" />
+            <img src="assets/logo-maniamind.png" alt="" />
+          </div>
+          <p style={{marginTop:18, color:"var(--ink-soft)", fontSize:13, lineHeight:1.7}}>
+            진주의 사라져 가는 일상 공간을 예술의 언어로 다시 짓는 아카이빙 프로젝트입니다.
+          </p>
+        </div>
+      </div>
+      <div className="copyline">
+        © 2026 BONGWONTANG ARCHIVING · DESIGN BY MODERNZ PRINTLAB
+      </div>
+    </>
+  );
+}
+
+function Intro() {
+  return (
+    <section className="intro" id="about">
+      <div className="intro-label">STATEMENT · 기획의 글</div>
+      <div className="intro-body">
+        <p className="lead">진주라는 도시는 여전히 흐르고 있지만,<br/>그 안의 시간은 보이지 않는 층으로 쌓여 있습니다.</p>
+        <p>봉원탕과 토브아카이브, 두 개의 공간에서 펼쳐지는 네 개의 파동은 낡은 타일 사이로 흐르던 이야기와 소리, 디지털로 재구성된 도시의 풍경, 온몸으로 어루만지며 퍼뜨린 감정의 입자, 그리고 사라진 줄 알았던 일상의 소리들을 하나씩 깨워냅니다.</p>
+        <p>서로 다른 형태의 이 장면들은 흩어져 있는 것이 아니라, 하나의 시간 위에서 끊임없이 공명하며 존재합니다. 이번 전시는 사라진 것을 재현하는 대신, 지금도 우리 곁에 일렁이는 시간의 감각을 따라가는 여정입니다.</p>
+        <p>관객은 두 공간을 오가는 걸음 속에서 각기 다른 방식으로 요동치는 시간들을 마주하게 됩니다. 그리고 그 여정의 끝에서, 자신이 지나온 시간 또한 이 도시의 거대한 파동 속 하나의 물결로 일렁이고 있음을 발견하게 될 것입니다.</p>
+      </div>
+    </section>
+  );
+}
+
+function VisitBlock() {
+  const venues = [
+    { pin: "01", name: "봉원탕", addr: "진주시 의병로 134", floor: "B1 · 1F" },
+    { pin: "02", name: "토브아카이브", addr: "진주시 진양호로 443", floor: "1F · 3F" },
+  ];
+  return (
+    <section className="visit-block" id="map">
+      {/* WIDE STAMP on top */}
+      <div className="panel stamp-wide" id="stamp">
+        <div className="stamp-head">
+          <div>
+            <h3>STAMP EVENT</h3>
+            <div className="subhead">두 공간을 오가며 · 도장 이벤트</div>
+          </div>
+          <div className="stamp-illust" aria-hidden>
+            <div className="sm">봉원탕</div>
+            <div className="arrow-line"></div>
+            <div className="sm b">토브</div>
+          </div>
+          <div className="insta-strip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+            </svg>
+            <a
+              className="ig-link"
+              href="https://www.instagram.com/tov.archive/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >@tov.archive</a>
+            <span className="ig-sep" aria-hidden="true">·</span>
+            <a
+              className="ig-link"
+              href="https://www.instagram.com/logon.jinju/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >@logon.jinju</a>
+          </div>
+        </div>
+
+        <p className="stamp-intro">
+          봉원탕과 토브아카이브를 오가며 각 공간의 기억을 도장으로 남겨보세요.
+        </p>
+
+        <ul className="stamp-rules stamp-rules--row">
+          <li>
+            <span>
+              <span className="step">STEP 01</span>
+              봉원탕에서 도장을 찍고 토브아카이브 방문 시
+              <span className="reward">음료 1,000원 할인</span>
+            </span>
+          </li>
+          <li>
+            <span>
+              <span className="step">STEP 02</span>
+              토브아카이브에서 도장을 찍고 봉원탕 방문 시
+              <span className="reward">키링 증정</span>
+            </span>
+          </li>
+        </ul>
+
+        <p className="stamp-help">* 도장은 각 공간의 안내 데스크에서 받으실 수 있습니다.</p>
+      </div>
+
+      {/* MAP + EAT side by side */}
+      <div className="visit-row">
+        <div className="panel">
+          <h3>두 공간을 잇는 길</h3>
+          <div className="subhead">EXHIBITION MAP · 전시 동선</div>
+
+          <img className="map-svg" src="assets/map.png" alt="봉원탕과 토브아카이브를 잇는 진주 전시 지도" />
+
+          <div className="venues">
+            <div style={{fontFamily:"var(--mono)", fontSize:10, letterSpacing:".3em", color:"var(--ink-mute)", marginBottom:6}}>[ 전시 공간 ]</div>
+            {venues.map((v,i) => (
+              <div className="venue" key={i}>
+                <span className="pin">{v.pin}</span>
+                <span><span className="name">{v.name}</span> <span className="addr">— {v.addr}</span></span>
+                <span className="floor">{v.floor}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel" id="eat">
+          <h3>EAT · 진주의 맛</h3>
+          <div className="subhead">전시 동선과 함께 · 동네 맛집 10</div>
+          <div className="eat-list eat-list--panel">
+            {EAT_LIST.map((it,i) => (
+              <div className="eat-item" key={i}>
+                <span className="num">{it.n}</span>
+                <span>
+                  <div className="name">{it.name}</div>
+                  <div className="addr">{it.addr}</div>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const EAT_LIST = [
+  { n:"01", name:"붕어빵아저씨", addr:"진주시 창렬로 163" },
+  { n:"02", name:"춘천닭갈비", addr:"진주시 진주성로 71" },
+  { n:"03", name:"여고국수", addr:"진주시 창렬로 180번길 6-1" },
+  { n:"04", name:"봉국쭈꾸미", addr:"진주시 진주대로 1145-1" },
+  { n:"05", name:"삼천리국수", addr:"진주시 진주대로 1163번길 7-1" },
+  { n:"06", name:"산청흑돼지", addr:"진주시 짝장로 59번길 7-1" },
+  { n:"07", name:"산청돼지국밥", addr:"진주시 창렬로 71" },
+  { n:"08", name:"국제콩나물해장국", addr:"진주시 진주대로 1213" },
+  { n:"09", name:"형제연탄구이", addr:"진주시 측석로 72-1" },
+  { n:"10", name:"새까만꿀꿀이", addr:"진주시 창렬로 26-1" },
+];
+
+function App() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  return (
+    <>
+      <Topbar />
+      <Marquee />
+      <Hero />
+      <Roller active={active} setActive={setActive} paused={paused} setPaused={setPaused} />
+      <InfoBar active={active} />
+      <Controls active={active} setActive={setActive} paused={paused} setPaused={setPaused} />
+      <Intro />
+      <VisitBlock />
+      <Footer />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+</script>
+</body>
+</html>
