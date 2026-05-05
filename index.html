@@ -84,6 +84,22 @@
     transition: border-color .2s, color .2s;
   }
   .topbar .right a:hover{ color: var(--ink); border-color: var(--ink); }
+  .visitor-count{
+    display:inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding-left: 2px;
+    color: var(--ink-mute);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    white-space: nowrap;
+  }
+  .visitor-count .value{
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .08em;
+  }
   .brand{
     display:flex; flex-direction:column; align-items:center;
     line-height: 1;
@@ -943,7 +959,35 @@ const POSTERS = [
 
 const AUTOPLAY_MS = 6500;
 
+function useVisitorCount() {
+  const [count, setCount] = useState(null);
+
+  useEffect(() => {
+    const countKey = "bongwontang.visitCount";
+    const sessionKey = "bongwontang.visitCounted";
+
+    try {
+      const saved = Number(window.localStorage.getItem(countKey) || "0");
+      const alreadyCounted = window.sessionStorage.getItem(sessionKey) === "1";
+      const next = alreadyCounted ? saved : saved + 1;
+
+      if (!alreadyCounted) {
+        window.localStorage.setItem(countKey, String(next));
+        window.sessionStorage.setItem(sessionKey, "1");
+      }
+
+      setCount(next);
+    } catch (_) {
+      setCount(1);
+    }
+  }, []);
+
+  return count;
+}
+
 function Topbar() {
+  const visitorCount = useVisitorCount();
+
   return (
     <div className="topbar">
       <div className="left">
@@ -960,6 +1004,9 @@ function Topbar() {
         <a href="#map">MAP</a>
         <a href="#stamp">STAMP</a>
         <a href="#eat">EAT</a>
+        <span className="visitor-count" aria-label={`방문자 수 ${visitorCount || 0}`}>
+          VISIT <span className="value">{String(visitorCount || 0).padStart(4, "0")}</span>
+        </span>
       </div>
     </div>
   );
